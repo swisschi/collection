@@ -53,3 +53,17 @@
   border-radius: 4px;
   font-size: 0.9em;
 }
+
+.error-back {
+  margin-top: 16px;
+  border: 1px solid var(--border-color);
+  background: #fff;
+  color: var(--text-primary);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.error-back:hover {
+  background: var(--bg-hover);
+}

@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://swisschi-chi26.github.io",
+  "homepage": "https://swisschi.github.io",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

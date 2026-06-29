@@ -1,12 +1,33 @@
+/* eslint-disable react/prop-types */
 import { useState } from 'react'
 import { getSwissAuthorNames } from '../utils/dataUtils'
 import './PaperCard.css'
 
-function PaperCard({ paper, onAuthorClick, onInstituteClick, onTypeClick, onAwardClick }) {
+function normalizeVenue(value) {
+  const raw = (value || '').trim()
+  if (!raw) return ''
+
+  const lower = raw.toLowerCase()
+  if (lower === 'l@s' || lower.includes('learning at scale')) return 'L@S'
+  if (lower.includes('aied')) return 'AIED'
+  if (lower.includes('edm')) return 'EDM'
+
+  return raw
+}
+
+function getAllAuthorNames(allAuthors) {
+  return (allAuthors || '')
+    .split(',')
+    .map(name => name.trim())
+    .filter(Boolean)
+}
+
+function PaperCard({ paper, conferenceSlug, onAuthorClick, onInstituteClick, onTypeClick, onVenueClick, onAwardClick }) {
   const [expanded, setExpanded] = useState(false)
   const institutes = (paper['Swiss Institutes'] || '')
     .split('; ')
     .filter(Boolean)
+  const venue = normalizeVenue(paper['Venue'])
 
   const award = (paper['Awards'] || '').trim()
   const authorsMessage = (paper["Author's Message"] || '').trim()
@@ -17,6 +38,23 @@ function PaperCard({ paper, onAuthorClick, onInstituteClick, onTypeClick, onAwar
   // Render authors with clickable Swiss author names
   const renderAuthors = () => {
     if (!allAuthors) return null
+
+    if (conferenceSlug === 'fol26') {
+      const names = getAllAuthorNames(allAuthors)
+      if (names.length === 0) return allAuthors
+
+      return names.map((name, index) => (
+        <span key={name + index}>
+          <button
+            className="swiss-author-link"
+            onClick={() => onAuthorClick?.(name)}
+          >
+            {name}
+          </button>
+          {index < names.length - 1 ? ', ' : ''}
+        </span>
+      ))
+    }
     
     // Build a regex to split by Swiss author names
     if (swissNames.length === 0) return allAuthors
@@ -57,6 +95,14 @@ function PaperCard({ paper, onAuthorClick, onInstituteClick, onTypeClick, onAwar
         >
           {paper.Type}
         </button>
+        {venue && (
+          <button
+            className="tag tag-venue tag-clickable"
+            onClick={() => onVenueClick?.(venue)}
+          >
+            {venue}
+          </button>
+        )}
         {institutes.map((inst) => (
           <button 
             key={inst} 

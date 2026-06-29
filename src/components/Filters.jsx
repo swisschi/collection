@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 import './Filters.css'
 
 function Filters({
@@ -5,12 +6,14 @@ function Filters({
   setSearch,
   typeFilter,
   setTypeFilter,
+  venueFilter,
+  setVenueFilter,
   instituteFilter,
   setInstituteFilter,
   awardFilter,
   setAwardFilter
 }) {
-  const hasActiveFilters = search || typeFilter || instituteFilter || awardFilter
+  const hasActiveFilters = search || typeFilter || venueFilter || instituteFilter || awardFilter
 
   if (!hasActiveFilters) return null
 
@@ -22,7 +25,7 @@ function Filters({
           className="filter-chip"
           onClick={() => setSearch('')}
         >
-          Search: "{search}"
+          Search: &quot;{search}&quot;
           <span className="filter-chip-remove">×</span>
         </button>
       )}
@@ -32,6 +35,15 @@ function Filters({
           onClick={() => setTypeFilter('')}
         >
           {typeFilter}
+          <span className="filter-chip-remove">×</span>
+        </button>
+      )}
+      {venueFilter && (
+        <button
+          className="filter-chip filter-chip-venue"
+          onClick={() => setVenueFilter('')}
+        >
+          Venue: {venueFilter}
           <span className="filter-chip-remove">×</span>
         </button>
       )}
@@ -58,6 +70,7 @@ function Filters({
         onClick={() => {
           setSearch('')
           setTypeFilter('')
+          setVenueFilter('')
           setInstituteFilter('')
           setAwardFilter('')
         }}

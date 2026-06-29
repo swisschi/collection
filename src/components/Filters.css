@@ -38,6 +38,15 @@
   background: #d0e8f0;
 }
 
+.filter-chip-venue {
+  background: #e9f7ef;
+  border-color: #b8ddc3;
+}
+
+.filter-chip-venue:hover {
+  background: #d5efdf;
+}
+
 .filter-chip-institute {
   background: #f0f4f8;
   border-color: #c5d3e0;

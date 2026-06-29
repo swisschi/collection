@@ -1,10 +1,10 @@
 import './Loading.css'
 
-function Loading() {
+function Loading({ label }) {
   return (
     <div className="loading-container">
       <div className="loading-spinner" />
-      <p>Loading data from Google Sheets...</p>
+      <p>Loading data from Google Sheets{label ? ` for ${label}` : ''}...</p>
     </div>
   )
 }

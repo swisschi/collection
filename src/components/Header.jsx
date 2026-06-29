@@ -1,10 +1,30 @@
 import './Header.css'
 
-function Header() {
+function Header({ conference, onBack }) {
+  const themeClass = conference.theme ? `theme-${conference.theme}` : ''
+
   return (
-    <header className="header">
-      <h1>🇨🇭 Swiss Contributions at CHI 2026</h1>
-      <p>Barcelona, April 13 - 17, 2026</p>
+    <header className={`header ${themeClass}`}>
+      <div className="header-top">
+        <button className="back-button" onClick={onBack}>All conferences</button>
+        <span className="conference-slug">/{conference.slug}</span>
+      </div>
+      <h1>🇨🇭 {conference.title}</h1>
+      <p>{conference.subtitle}</p>
+      {(conference.eventDate || conference.eventLocation || conference.colocated?.length) && (
+        <div className="header-event-meta">
+          {conference.eventDate && <span className="meta-pill">When: {conference.eventDate}</span>}
+          {conference.eventLocation && <span className="meta-pill">Where: {conference.eventLocation}</span>}
+          {conference.colocated?.length > 0 && (
+            <span className="meta-pill">Co-located: {conference.colocated.join(' · ')}</span>
+          )}
+        </div>
+      )}
+      {conference.officialUrl && (
+        <a className="official-link" href={conference.officialUrl} target="_blank" rel="noopener noreferrer">
+          Visit official conference page
+        </a>
+      )}
       <div className="header-links">
         <span>A project by</span>
         <a href="https://swisschi.acm.org/" target="_blank" rel="noopener noreferrer">

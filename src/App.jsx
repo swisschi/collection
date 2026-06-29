@@ -1,17 +1,14 @@
+/* eslint-disable react/prop-types */
 import { useState, useEffect, useMemo } from 'react'
 import Header from './components/Header'
+import ConferenceIndex from './components/ConferenceIndex'
 import Filters from './components/Filters'
 import PaperList from './components/PaperList'
 import Loading from './components/Loading'
 import Error from './components/Error'
-import { parseCSV, countBy } from './utils/dataUtils'
+import { parseCSV } from './utils/dataUtils'
+import { conferences, conferenceBySlug } from './config/conferences'
 import './App.css'
-
-// ============================================================
-// CONFIGURATION: Replace with your published Google Sheet URL
-// ============================================================
-const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSnb_tSBK7JTyvJ6Z_uINUjdPuPW2JCi_IxOJm3_BkMdxbwUM0Ql_YpG7UK0hkVwD0UkGSAbo5phKrk/pub?gid=469446089&single=true&output=csv'
-// Example: 'https://docs.google.com/spreadsheets/d/1ABC.../pub?output=csv'
 
 // Parse URL hash for filter parameters
 // Supports: #filter:value or #search=x&institute=y&type=z&award=w
@@ -29,41 +26,75 @@ function parseHashFilters() {
   return {
     search: params.get('search') || '',
     type: params.get('type') || '',
+    venue: params.get('venue') || '',
     institute: params.get('institute') || '',
     award: params.get('award') || ''
   }
 }
 
 // Build URL hash from filter state
-function buildHashFromFilters(search, type, institute, award) {
+function buildHashFromFilters(search, type, venue, institute, award) {
   const params = new URLSearchParams()
   if (search) params.set('search', search)
   if (type) params.set('type', type)
+  if (venue) params.set('venue', venue)
   if (institute) params.set('institute', institute)
   if (award) params.set('award', award)
   return params.toString()
 }
 
-function App() {
+function normalizeVenue(value) {
+  const raw = (value || '').trim()
+  if (!raw) return ''
+
+  const lower = raw.toLowerCase()
+  if (lower === 'l@s' || lower.includes('learning at scale')) return 'L@S'
+  if (lower.includes('aied')) return 'AIED'
+  if (lower.includes('edm')) return 'EDM'
+
+  return raw
+}
+
+function getRoute(pathname) {
+  const segments = pathname.split('/').filter(Boolean)
+  if (segments.length === 0) return { type: 'index' }
+
+  const slug = segments[0].toLowerCase()
+  const conference = conferenceBySlug[slug]
+
+  if (conference) return { type: 'conference', conference }
+  return { type: 'not-found', slug }
+}
+
+function ConferenceApp({ conference, onBack }) {
   const [papers, setPapers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  
-  // Initialize filters from URL hash
-  const initialFilters = parseHashFilters()
-  const [search, setSearch] = useState(initialFilters.search || '')
-  const [typeFilter, setTypeFilter] = useState(initialFilters.type || '')
-  const [instituteFilter, setInstituteFilter] = useState(initialFilters.institute || '')
-  const [awardFilter, setAwardFilter] = useState(initialFilters.award || '')
+  const [search, setSearch] = useState('')
+  const [typeFilter, setTypeFilter] = useState('')
+  const [venueFilter, setVenueFilter] = useState('')
+  const [instituteFilter, setInstituteFilter] = useState('')
+  const [awardFilter, setAwardFilter] = useState('')
+
+  useEffect(() => {
+    const filters = parseHashFilters()
+    setSearch(filters.search || '')
+    setTypeFilter(filters.type || '')
+    setVenueFilter(filters.venue || '')
+    setInstituteFilter(filters.institute || '')
+    setAwardFilter(filters.award || '')
+  }, [conference.slug])
 
   useEffect(() => {
     async function loadData() {
       try {
-        if (SHEET_CSV_URL === 'YOUR_GOOGLE_SHEET_CSV_URL_HERE') {
-          throw new Error('Please configure SHEET_CSV_URL in src/App.jsx')
+        if (!conference.sheetCsvUrl) {
+          throw new Error(
+            `No data source configured for ${conference.label}. Add its sheetCsvUrl in src/config/conferences.js.`
+          )
         }
 
-        const response = await fetch(SHEET_CSV_URL)
+        const response = await fetch(conference.sheetCsvUrl)
         if (!response.ok) throw new Error('Failed to fetch data')
 
         const text = await response.text()
@@ -81,17 +112,20 @@ function App() {
       }
     }
 
+    setLoading(true)
+    setError(null)
+    setPapers([])
     loadData()
-  }, [])
+  }, [conference])
 
   // Sync filter state to URL hash
   useEffect(() => {
-    const hash = buildHashFromFilters(search, typeFilter, instituteFilter, awardFilter)
+    const hash = buildHashFromFilters(search, typeFilter, venueFilter, instituteFilter, awardFilter)
     const newHash = hash ? `#${hash}` : ''
     if (window.location.hash !== newHash) {
       window.history.replaceState(null, '', newHash || window.location.pathname)
     }
-  }, [search, typeFilter, instituteFilter, awardFilter])
+  }, [search, typeFilter, venueFilter, instituteFilter, awardFilter])
 
   // Handle browser back/forward navigation
   useEffect(() => {
@@ -99,6 +133,7 @@ function App() {
       const filters = parseHashFilters()
       setSearch(filters.search || '')
       setTypeFilter(filters.type || '')
+      setVenueFilter(filters.venue || '')
       setInstituteFilter(filters.institute || '')
       setAwardFilter(filters.award || '')
     }
@@ -106,12 +141,6 @@ function App() {
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
-
-  const types = useMemo(() => countBy(papers, p => p['Type']), [papers])
-  const institutes = useMemo(() => 
-    countBy(papers, p => (p['Swiss Institutes'] || '').split('; ').filter(Boolean)), 
-    [papers]
-  )
 
   const filteredPapers = useMemo(() => {
     return papers.filter(p => {
@@ -121,21 +150,22 @@ function App() {
         (p.Abstract || '').toLowerCase().includes(search.toLowerCase())
 
       const matchesType = !typeFilter || p.Type === typeFilter
+      const matchesVenue = !venueFilter || normalizeVenue(p.Venue) === venueFilter
       const matchesInstitute = !instituteFilter ||
         (p['Swiss Institutes'] || '').includes(instituteFilter)
       const matchesAward = !awardFilter ||
         (p['Awards'] || '').toLowerCase().includes(awardFilter.toLowerCase())
 
-      return matchesSearch && matchesType && matchesInstitute && matchesAward
+      return matchesSearch && matchesType && matchesVenue && matchesInstitute && matchesAward
     })
-  }, [papers, search, typeFilter, instituteFilter, awardFilter])
+  }, [papers, search, typeFilter, venueFilter, instituteFilter, awardFilter])
 
-  if (loading) return <Loading />
-  if (error) return <Error message={error} />
+  if (loading) return <Loading label={conference.label} />
+  if (error) return <Error message={error} conference={conference} onBack={onBack} />
 
   return (
     <div className="app">
-      <Header />
+      <Header conference={conference} onBack={onBack} />
       <div className="container">        
         <section className="section">
           <h2>All Contributions</h2>
@@ -144,6 +174,8 @@ function App() {
             setSearch={setSearch}
             typeFilter={typeFilter}
             setTypeFilter={setTypeFilter}
+            venueFilter={venueFilter}
+            setVenueFilter={setVenueFilter}
             instituteFilter={instituteFilter}
             setInstituteFilter={setInstituteFilter}
             awardFilter={awardFilter}
@@ -154,19 +186,64 @@ function App() {
           </div>
           <PaperList 
             papers={filteredPapers} 
+            conferenceSlug={conference.slug}
             onAuthorClick={(author) => setSearch(author)}
             onInstituteClick={(institute) => setInstituteFilter(institute)}
             onTypeClick={(type) => setTypeFilter(type)}
+            onVenueClick={(venue) => setVenueFilter(normalizeVenue(venue))}
             onAwardClick={(award) => setAwardFilter(award)}
           />
         </section>
       </div>
       
       <footer className="footer">
-        Data from CHI 2026 Program &bull; Vibe-Coded by Claude and <a href='https://peachlab.inf.ethz.ch/' target="_blank" rel="noopener noreferrer">April Wang</a> with ❤️
+        Data from {conference.dataSourceLabel} &bull; Vibe-Coded by Claude and <a href='https://peachlab.inf.ethz.ch/' target="_blank" rel="noopener noreferrer">April Wang</a> with ❤️
       </footer>
     </div>
   )
+}
+
+function App() {
+  const [route, setRoute] = useState(() => getRoute(window.location.pathname))
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setRoute(getRoute(window.location.pathname))
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  const navigateTo = (path) => {
+    if (window.location.pathname === path) return
+    window.history.pushState({}, '', path)
+    window.location.hash = ''
+    setRoute(getRoute(path))
+  }
+
+  if (route.type === 'index') {
+    return (
+      <ConferenceIndex
+        conferences={conferences}
+        onOpenConference={(slug) => navigateTo(`/${slug}`)}
+      />
+    )
+  }
+
+  if (route.type === 'not-found') {
+    return (
+      <div className="app">
+        <ConferenceIndex
+          conferences={conferences}
+          onOpenConference={(slug) => navigateTo(`/${slug}`)}
+        />
+        <div className="route-warning">Unknown conference slug: /{route.slug}</div>
+      </div>
+    )
+  }
+
+  return <ConferenceApp conference={route.conference} onBack={() => navigateTo('/')} />
 }
 
 export default App

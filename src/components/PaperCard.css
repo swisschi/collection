@@ -47,6 +47,11 @@
   color: #333;
 }
 
+.tag-venue {
+  background: #e9f7ef;
+  color: #1f5f3a;
+}
+
 .tag-institute {
   background: #e8e8e8;
   color: #444;
@@ -88,6 +93,10 @@
 .tag-type.tag-clickable:hover {
   background: var(--accent);
   color: white;
+}
+
+.tag-venue.tag-clickable:hover {
+  background: #bfe8cf;
 }
 
 .paper-authors {
