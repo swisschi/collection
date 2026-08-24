@@ -1,7 +1,7 @@
 .header {
   background: #ffffff;
   color: var(--text-primary);
-  padding: 40px 20px;
+  padding: 28px 20px;
   text-align: center;
   margin-bottom: 30px;
   border-bottom: 1px solid var(--border-color);
@@ -15,54 +15,93 @@
 }
 
 .header.theme-chi {
-  background:
-    linear-gradient(180deg, rgba(10, 14, 24, 0.48) 0%, rgba(24, 14, 30, 0.52) 100%),
-    url('/chi26.png') center/cover no-repeat;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, #fdfaf4 0%, #f4ecdd 100%);
+  border-bottom: 1px solid #e6d9c0;
 }
 
-.header.theme-chi h1,
-.header.theme-chi p,
-.header.theme-chi .header-links,
-.header.theme-chi .conference-slug {
-  color: #ffffff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+.header.theme-chi h1 {
+  color: #20618f;
 }
 
 .header.theme-chi .conference-slug {
-  border-color: rgba(255, 255, 255, 0.6);
-  background: rgba(0, 0, 0, 0.2);
+  border-color: #eb9a6e;
+  background: rgba(255, 255, 255, 0.55);
+  color: #d05a24;
 }
 
-.header.theme-chi .back-button {
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.75);
-  background: rgba(0, 0, 0, 0.25);
+.header.theme-dis {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-color);
 }
 
-.header.theme-chi .back-button:hover {
-  background: rgba(0, 0, 0, 0.4);
+.header.theme-dis h1 {
+  color: #9e1f2e;
 }
 
-.header.theme-chi .meta-pill {
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.55);
-  background: rgba(0, 0, 0, 0.26);
+.header.theme-dis .conference-slug {
+  border-color: #d98f97;
+  background: rgba(158, 31, 46, 0.05);
+  color: #9e1f2e;
 }
 
-.header.theme-chi .official-link,
-.header.theme-chi .header-links a,
-.header.theme-chi .header-links a:hover {
-  color: #ffffff;
+.header.theme-iui {
+  background: linear-gradient(135deg, #f8fbfd 0%, #e9f1f7 100%);
+  border-bottom: 1px solid #cfe3ee;
 }
 
-.header.theme-chi .separator {
-  color: rgba(255, 255, 255, 0.8);
+.header.theme-iui h1 {
+  color: #1a3e57;
+}
+
+.header.theme-iui .conference-slug {
+  border-color: #f0a06a;
+  background: rgba(255, 255, 255, 0.55);
+  color: #d75f13;
+}
+
+.header.theme-cscw {
+  background: linear-gradient(135deg, #f4f9fd 0%, #ddecf8 60%, #cde1f2 100%);
+  border-bottom: 1px solid #c2dbef;
+}
+
+.header.theme-cscw h1 {
+  color: #2d5f8a;
+}
+
+.header.theme-cscw .conference-slug {
+  border-color: #9fc4e2;
+  background: rgba(255, 255, 255, 0.55);
+  color: #2d5f8a;
+}
+
+.header.theme-uist {
+  background: linear-gradient(135deg, #fbf5e9 0%, #f5ead4 100%);
+  border-bottom: 1px solid #e4d3ad;
+}
+
+.header-logo {
+  display: block;
+  margin: 4px auto 14px;
+  max-height: 96px;
+  max-width: min(340px, 80%);
+  object-fit: contain;
+}
+
+.header.theme-uist h1 {
+  color: #14717f;
+}
+
+.header.theme-uist .conference-slug {
+  border-color: #c99f4e;
+  background: rgba(255, 255, 255, 0.55);
+  color: #9c7422;
 }
 
 .header-top {
   display: flex;
   justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 16px;
 }
@@ -90,15 +129,26 @@
 }
 
 .header h1 {
-  font-size: 2.2em;
-  margin-bottom: 8px;
+  font-size: 1.7em;
+  margin-bottom: 6px;
   font-weight: 600;
 }
 
 .header p {
-  font-size: 1.1em;
+  font-size: 1.05em;
   color: var(--text-secondary);
-  margin-bottom: 15px;
+  margin-bottom: 14px;
+}
+
+.subtitle-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 3px;
+}
+
+.subtitle-link:hover {
+  text-decoration-thickness: 2px;
 }
 
 .header-event-meta {
@@ -119,24 +169,11 @@
   color: #284f47;
 }
 
-.official-link {
-  display: inline-block;
-  margin-bottom: 14px;
-  color: #0f5da8;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.official-link:hover {
-  text-decoration: underline;
-}
-
 .header-links {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 0.95em;
+  gap: 6px;
+  font-size: 0.85rem;
   color: var(--text-secondary);
 }
 
@@ -167,8 +204,12 @@
 }
 
 @media (max-width: 768px) {
+  .header-logo {
+    max-height: 72px;
+  }
+
   .header h1 {
-    font-size: 1.8em;
+    font-size: 1.45em;
   }
 
   .header-top {

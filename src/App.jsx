@@ -5,7 +5,7 @@ import ConferenceIndex from './components/ConferenceIndex'
 import Filters from './components/Filters'
 import PaperList from './components/PaperList'
 import Loading from './components/Loading'
-import Error from './components/Error'
+import ErrorView from './components/Error'
 import { parseCSV } from './utils/dataUtils'
 import { conferences, conferenceBySlug } from './config/conferences'
 import './App.css'
@@ -66,6 +66,21 @@ function getRoute(pathname) {
   return { type: 'not-found', slug }
 }
 
+function getInitialPathname() {
+  const params = new URLSearchParams(window.location.search)
+  const redirectedPath = params.get('redirect')
+
+  if (!redirectedPath) {
+    return window.location.pathname
+  }
+
+  const restored = new URL(redirectedPath, window.location.origin)
+  const nextUrl = `${restored.pathname}${restored.search}${restored.hash}`
+  window.history.replaceState(null, '', nextUrl)
+
+  return restored.pathname
+}
+
 function ConferenceApp({ conference, onBack }) {
   const [papers, setPapers] = useState([])
   const [loading, setLoading] = useState(true)
@@ -100,7 +115,9 @@ function ConferenceApp({ conference, onBack }) {
         const text = await response.text()
         const data = parseCSV(text)
 
-        if (data.length === 0) {
+        // A header-only sheet is a valid empty conference; only fail when the
+        // response doesn't look like the expected spreadsheet at all.
+        if (data.length === 0 && !text.includes('Title')) {
           throw new Error('No data found in spreadsheet')
         }
 
@@ -161,7 +178,7 @@ function ConferenceApp({ conference, onBack }) {
   }, [papers, search, typeFilter, venueFilter, instituteFilter, awardFilter])
 
   if (loading) return <Loading label={conference.label} />
-  if (error) return <Error message={error} conference={conference} onBack={onBack} />
+  if (error) return <ErrorView message={error} conference={conference} onBack={onBack} />
 
   return (
     <div className="app">
@@ -204,7 +221,7 @@ function ConferenceApp({ conference, onBack }) {
 }
 
 function App() {
-  const [route, setRoute] = useState(() => getRoute(window.location.pathname))
+  const [route, setRoute] = useState(() => getRoute(getInitialPathname()))
 
   useEffect(() => {
     const handlePopState = () => {
